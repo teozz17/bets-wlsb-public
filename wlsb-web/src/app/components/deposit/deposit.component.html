@@ -1,0 +1,159 @@
+<div class="deposit-container">
+  
+  <!-- TARJETA VIRTUAL INTERACTIVA -->
+  <div class="virtual-card-wrapper">
+    <div class="virtual-card" [class.flipped]="isCardFlipped">
+      
+      <!-- FRENTE -->
+      <div class="card-face card-front">
+        <div class="card-chip-img">
+          <!-- Chip SVG simple -->
+          <svg viewBox="0 0 50 35" width="50" height="35" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="50" height="35" rx="5" fill="#FFD700"/>
+            <path d="M0 12H15" stroke="#000" stroke-opacity="0.3"/>
+            <path d="M0 23H15" stroke="#000" stroke-opacity="0.3"/>
+            <path d="M35 12H50" stroke="#000" stroke-opacity="0.3"/>
+            <path d="M35 23H50" stroke="#000" stroke-opacity="0.3"/>
+            <rect x="15" y="8" width="20" height="19" rx="2" stroke="#000" stroke-opacity="0.3"/>
+          </svg>
+        </div>
+        <div class="card-logo">VISA</div>
+        
+        <div class="card-number-display">
+          {{ cardInfo.number || '#### #### #### ####' }}
+        </div>
+        
+        <div class="card-details-row">
+          <div class="detail-group">
+            <label>Titular</label>
+            <div class="detail-value">{{ cardInfo.cardholderName || 'NOMBRE APELLIDO' | uppercase }}</div>
+          </div>
+          <div class="detail-group right">
+            <label>Vence</label>
+            <div class="detail-value">{{ cardInfo.expirationDate || 'MM/AA' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DORSO -->
+      <div class="card-face card-back">
+        <div class="magnetic-strip"></div>
+        <div class="cvv-strip">
+          <label>CVV</label>
+          <div class="cvv-box">{{ cardInfo.cvv || '***' }}</div>
+        </div>
+        <div class="card-logo back">VISA</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div class="deposit-card">
+    <h2 class="deposit-title">Cargar Saldo</h2>
+    
+    <form (ngSubmit)="processPayment()">
+      
+      <!-- Monto -->
+      <div class="form-group amount-group">
+        <label for="amount">Monto a cargar (USD)</label>
+        <div class="input-with-icon">
+          <span class="currency-symbol">$</span>
+          <input 
+            type="number" 
+            id="amount"
+            class="form-input amount-input" 
+            [(ngModel)]="amount"
+            name="amount"
+            placeholder="0.00"
+            min="1"
+            step="0.01"
+            required>
+        </div>
+      </div>
+
+      <!-- Datos Tarjeta -->
+      <div class="card-inputs">
+        <div class="form-group">
+          <label for="cardNumber">Número de tarjeta</label>
+          <input 
+            type="text" 
+            id="cardNumber"
+            class="form-input" 
+            [(ngModel)]="cardInfo.number"
+            (input)="formatCardNumber()"
+            name="cardNumber"
+            maxlength="19"
+            placeholder="0000 0000 0000 0000"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="cardholderName">Nombre del titular</label>
+          <input 
+            type="text" 
+            id="cardholderName"
+            class="form-input" 
+            [(ngModel)]="cardInfo.cardholderName"
+            name="cardholderName"
+            placeholder="Como figura en la tarjeta"
+            required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="expirationDate">Vencimiento</label>
+            <input 
+              type="text" 
+              id="expirationDate"
+              class="form-input" 
+              [(ngModel)]="cardInfo.expirationDate"
+              (input)="formatExpiration()"
+              name="expirationDate"
+              maxlength="5"
+              placeholder="MM/AA"
+              required>
+          </div>
+
+          <div class="form-group half">
+            <label for="cvv">CVV</label>
+            <input 
+              type="text" 
+              id="cvv"
+              class="form-input" 
+              [(ngModel)]="cardInfo.cvv"
+              (focus)="isCardFlipped = true"
+              (blur)="isCardFlipped = false"
+              name="cvv"
+              maxlength="4"
+              placeholder="123"
+              required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensajes -->
+      <div class="error-message" *ngIf="errorMessage">
+        ⚠️ {{ errorMessage }}
+      </div>
+      <div class="success-message" *ngIf="successMessage">
+        ✅ {{ successMessage }}
+      </div>
+
+      <!-- Botones -->
+      <div class="form-actions">
+        <button type="button" class="cancel-button" (click)="cancel()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button type="submit" class="submit-button" [disabled]="loading || !amount || amount <= 0">
+          <span *ngIf="!loading">Confirmar Pago</span>
+          <span *ngIf="loading">Procesando...</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="security-note">
+      <p>🔒 Transacción encriptada de extremo a extremo</p>
+    </div>
+  </div>
+</div>

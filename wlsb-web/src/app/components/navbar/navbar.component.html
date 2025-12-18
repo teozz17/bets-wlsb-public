@@ -1,0 +1,67 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    
+    <!-- LOGO / BRAND -->
+    <div class="navbar-brand" (click)="navigateToHome()">
+      <div class="brand-logo">⚽</div>
+      <div class="brand-text">
+        <h1>WLSB</h1>
+        <span class="brand-subtitle">World Live Soccer Bets</span>
+      </div>
+    </div>
+    
+    <div class="navbar-menu">
+      
+      <!-- OPCIONES PARA USUARIOS NORMALES -->
+      <ng-container *ngIf="!isFiscal()">
+        
+        <!-- Botón Eventos -->
+        <div class="nav-link" (click)="navigateToHome()" routerLinkActive="active">
+          <span class="link-icon">🏆</span>
+          <span class="link-text">Eventos</span>
+        </div>
+
+        <!-- NUEVO: Botón Mis Apuestas (Estilo sutil) -->
+        <div class="nav-link" (click)="navigateToBets()" routerLinkActive="active">
+          <span class="link-icon">🧾</span> <!-- Icono de ticket/recibo -->
+          <span class="link-text">Mis Apuestas</span>
+        </div>
+
+        <!-- Botón Balance (Destacado) -->
+        <div class="nav-link balance-link" (click)="navigateToBalance()">
+          <span class="balance-icon">💰</span>
+          <span class="balance-amount" *ngIf="user">
+            ${{ balance | number:'1.2-2' }}
+          </span>
+        </div>
+      </ng-container>
+
+      <!-- OPCIONES PARA FISCALES -->
+      <ng-container *ngIf="isFiscal()">
+        <div class="nav-link fiscal-link" (click)="navigateToFiscalDashboard()">
+          <span class="link-icon">👮</span>
+          <span class="link-text">Panel Fiscal</span>
+        </div>
+      </ng-container>
+
+      <!-- SEPARADOR -->
+      <div class="separator"></div>
+
+      <!-- INFO USUARIO -->
+      <div class="user-info" *ngIf="user">
+        <span class="user-name">{{ user.name || user.email }}</span>
+        <span class="user-role-badge" *ngIf="isFiscal()">FISCAL</span>
+      </div>
+
+      <!-- SALIR -->
+      <button class="logout-button" (click)="logout()" title="Cerrar sesión">
+        <svg class="logout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+
+    </div>
+  </div>
+</nav>

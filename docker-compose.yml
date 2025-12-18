@@ -1,0 +1,175 @@
+services:
+
+  redis-lso-mock:
+    image: redis:latest
+    container_name: redis-lso-mock
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-lso-mock-data:/data
+  
+  redis-core:
+    image: redis:latest
+    container_name: redis-core
+    ports:
+      - "6397:6379"
+    volumes:
+      - redis-core-data:/data
+
+  rabbitmq-lso-mock:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-lso-mock
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: password
+    volumes:
+      - rabbitmq-lso-mock-data:/data
+
+  rabbitmq-internal:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-internal
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: password
+    volumes:
+      - rabbitmq-internal-data:/var/lib/rabbitmq
+
+  postgres-core-primary:
+    image: bitnami/postgresql:latest
+    container_name: postgres-core-primary
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=adminpass
+      - POSTGRESQL_USERNAME=wlsb
+      - POSTGRESQL_PASSWORD=wlsb_password
+      - POSTGRESQL_DATABASE=wlsb
+      - POSTGRESQL_REPLICATION_MODE=master
+      - POSTGRESQL_REPLICATION_USER=repl_user
+      - POSTGRESQL_REPLICATION_PASSWORD=repl_pass
+      - POSTGRESQL_MAX_CONNECTIONS=500
+      - POSTGRESQL_SHARED_BUFFERS=256MB
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-core-primary-data:/bitnami/postgresql
+
+  postgres-core-read:
+    image: bitnami/postgresql:latest
+    container_name: postgres-core-read
+    depends_on:
+      - postgres-core-primary
+    environment:
+      - POSTGRESQL_PASSWORD=wlsb_password
+      - POSTGRESQL_REPLICATION_MODE=slave
+      - POSTGRESQL_REPLICATION_USER=repl_user
+      - POSTGRESQL_REPLICATION_PASSWORD=repl_pass
+      - POSTGRESQL_MASTER_HOST=postgres-core-primary
+      - POSTGRESQL_MASTER_PORT_NUMBER=5432
+      - POSTGRESQL_MAX_CONNECTIONS=500
+      - POSTGRESQL_SHARED_BUFFERS=256MB
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-core-replica-data:/bitnami/postgresql
+
+  mongo-core:
+    image: mongo:7
+    container_name: mongo-core
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-core-data:/data/db
+
+  pgadmin-core:
+    image: dpage/pgadmin4
+    container_name: pgadmin-core
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres-core-primary
+
+  mongo-express:
+    image: mongo-express
+    restart: always
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: pass
+      ME_CONFIG_MONGODB_URL: mongodb://mongo-core:27017/
+    depends_on:
+      - mongo-core
+
+  gatekeeper:
+    image: nginx:alpine
+    container_name: wlsb-gatekeeper
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - mongo-core
+      - postgres-core-primary
+
+  k6:
+    image: grafana/k6:latest
+    container_name: wlsb-k6
+    volumes:
+      - ${PWD}:/src
+    environment:
+      - BASE_URL=http://gatekeeper:80/api
+    depends_on:
+      - gatekeeper
+
+  wlsb-web:
+    build:
+      context: ./wlsb-web
+      dockerfile: Dockerfile
+    container_name: wlsb-web
+    ports:
+      - "4200:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.21
+    environment:
+      discovery.type: single-node
+      ELASTICSEARCH_USERNAME: root
+      ELASTICSEARCH_PASSWORD: secret
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.21
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: root
+      ELASTICSEARCH_PASSWORD: secret
+
+volumes:
+  redis-lso-mock-data:
+  redis-core-data:
+  rabbitmq-lso-mock-data:
+  rabbitmq-internal-data:
+  postgres-core-primary-data:
+  postgres-core-replica-data:
+  mongo-core-data:
+  es-data:
+

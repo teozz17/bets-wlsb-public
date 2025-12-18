@@ -1,0 +1,146 @@
+<div class="events-container">
+  <h1 class="page-title">Eventos de Fútbol</h1>
+  
+  <!-- Mensajes de estado -->
+  <div *ngIf="errorMessage" class="error-message">
+    ⚠️ {{ errorMessage }}
+  </div>
+  <div *ngIf="successMessage" class="success-message">
+    ✅ {{ successMessage }}
+  </div>
+  
+  <!-- Modal de confirmación para finalizar evento -->
+  <div *ngIf="showFinishModal" class="modal-overlay" (click)="closeFinishModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>⚠️ Confirmar Finalización</h3>
+        <button class="modal-close" (click)="closeFinishModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas finalizar este evento de forma forzada?</p>
+        <p class="modal-warning">Esta acción no puede deshacerse.</p>
+        <div class="modal-event-info" *ngIf="eventToFinish">
+          <strong>{{ eventToFinish.local_team }} vs {{ eventToFinish.visitor_team }}</strong>
+          <span>{{ eventToFinish.championship }}</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeFinishModal()">Cancelar</button>
+        <button class="btn-confirm" (click)="confirmFinishEvent()">Sí, Finalizar</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Eventos en Vivo -->
+  <section class="events-section">
+    <h2 class="section-title">
+      <span class="live-indicator"></span>
+      Eventos en Vivo
+    </h2>
+    
+    <div class="events-grid">
+      <div *ngFor="let event of liveEvents$ | async" class="event-card live" [class.paused-event]="event.status === 'paused'">
+        
+        <div class="event-header">
+          <span class="live-badge" *ngIf="event.status === 'live' || !event.status">EN VIVO</span>
+          <span class="paused-badge" *ngIf="event.status === 'paused'">⏸️ PAUSADO</span>
+          <span class="finished-badge" *ngIf="event.status === 'force_finished'">✅ FINALIZADO</span>
+        </div>
+
+        <div class="event-info">
+          <div class="event-id" [title]="event.core_event_id">
+            ID: {{ event.core_event_id | slice:0:12 }}...
+          </div>
+          
+          <div class="event-teams">
+            <div class="team local">{{ event.local_team }}</div>
+            <div class="vs">VS</div>
+            <div class="team visitor">{{ event.visitor_team }}</div>
+          </div>
+          <div class="event-championship">{{ event.championship }}</div>
+        </div>
+        
+        <div class="event-dividends">
+          <div class="dividend">
+            <span class="label">Local</span>
+            <span class="value">{{ event.local_dividend }}</span>
+          </div>
+          <div class="dividend">
+            <span class="label">Empate</span>
+            <span class="value">{{ event.draw_dividend }}</span>
+          </div>
+          <div class="dividend">
+            <span class="label">Visitante</span>
+            <span class="value">{{ event.visitor_dividend }}</span>
+          </div>
+        </div>
+        
+        <!-- Botones para usuarios normales -->
+        <button *ngIf="!isFiscal && event.status !== 'paused' && event.status !== 'force_finished'" class="bet-button" (click)="placeBet(event)">
+          Apostar Ahora
+        </button>
+        
+        <div *ngIf="!isFiscal && event.status === 'paused'" class="status-message paused-text">
+          ⏸️ Las apuestas están suspendidas temporalmente
+        </div>
+
+        <!-- Botones para fiscales -->
+        <div *ngIf="isFiscal" class="fiscal-actions">
+          <button 
+            *ngIf="event.status !== 'paused' && event.status !== 'force_finished'"
+            class="btn-pause" 
+            (click)="pauseEvent(event)"
+            [disabled]="loading">
+            ⏸️ Pausar
+          </button>
+          <button 
+            *ngIf="event.status === 'paused'"
+            class="btn-resume" 
+            (click)="resumeEvent(event)"
+            [disabled]="loading">
+            ▶️ Reactivar
+          </button>
+          <button 
+            *ngIf="event.status !== 'force_finished'"
+            class="btn-finish" 
+            (click)="finishEvent(event)"
+            [disabled]="loading">
+            🏁 Finalizar
+          </button>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- Eventos Próximos -->
+  <section class="events-section">
+    <h2 class="section-title">
+      <span class="upcoming-icon">📅</span>
+      Próximos Eventos
+    </h2>
+    
+    <div class="events-grid">
+      <div *ngFor="let event of upcomingEvents$ | async" class="event-card upcoming">
+        <div class="event-header">
+          <span class="date-badge">{{ event.start_date | date:'dd/MM HH:mm' }}</span>
+        </div>
+        <div class="event-info">
+          <div class="event-id" [title]="event.core_event_id">
+            ID: {{ event.core_event_id | slice:0:12 }}...
+          </div>
+          <div class="event-teams">
+            <div class="team local">{{ event.local_team }}</div>
+            <div class="vs">VS</div>
+            <div class="team visitor">{{ event.visitor_team }}</div>
+          </div>
+          <div class="event-championship">{{ event.championship }}</div>
+        </div>
+        
+        <div class="event-status">
+          <p class="status-message">Próximamente disponible para apuestas</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

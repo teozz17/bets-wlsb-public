@@ -1,0 +1,21 @@
+{
+  "name": "151281_229053_292880",
+  "version": "1.0.0",
+  "description": "",
+  "main": "ecosystem.config.js",
+  "scripts": {
+    "postinstall": "echo 'Instalando dependencias de los microservicios...' && cd services/core-service && npm install && cd ../lso-mock && npm install && cd ../mercadolibre-payment-service && npm install && echo '✅ Todo listo'",
+    "start": "pm2 start ecosystem.config.js --no-daemon",
+    "stop": "pm2 delete all",
+    "monit": "pm2 monit",
+    "logs": "pm2 logs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "dotenv": "^17.2.3",
+    "pm2": "^6.0.13",
+    "tsx": "^4.20.6"
+  }
+}

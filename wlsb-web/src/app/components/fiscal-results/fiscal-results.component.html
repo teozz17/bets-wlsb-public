@@ -1,0 +1,182 @@
+<div class="fiscal-results">
+  <div class="header">
+    <h1>Ingresar Resultados de Eventos</h1>
+    <p class="subtitle">Ingreso de resultado del evento para calcular ganadores y rentabilidad</p>
+  </div>
+
+  <!-- Modal de confirmación -->
+  <div *ngIf="showConfirmModal" class="modal-overlay" (click)="closeConfirmModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>⚠️ Confirmar Resultado</h3>
+        <button class="modal-close" (click)="closeConfirmModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas ingresar este resultado?</p>
+        <p class="modal-warning">Esta acción procesará las apuestas y acreditará los premios.</p>
+        <div class="modal-event-info" *ngIf="selectedEvent">
+          <strong>{{ selectedEvent.local_team }} {{ localGoals }} - {{ visitorGoals }} {{ selectedEvent.visitor_team }}</strong>
+          <span>{{ selectedEvent.championship }}</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeConfirmModal()">Cancelar</button>
+        <button class="btn-confirm" (click)="confirmSubmitResult()">Sí, Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="messages">
+    <div *ngIf="errorMessage" class="error-message">
+      ⚠️ {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="success-message">
+      ✅ {{ successMessage }}
+    </div>
+  </div>
+
+  <!-- Lista de eventos disponibles -->
+  <div *ngIf="!selectedEvent" class="events-list">
+    <h2>Eventos Disponibles para Finalizar</h2>
+    <p class="info-text">Selecciona un evento para ingresar su resultado final</p>
+
+    <div *ngIf="loading" class="loading">
+      <p>Cargando eventos...</p>
+    </div>
+
+    <div *ngIf="finishedEvents$ | async as events" class="events-grid">
+      <div 
+        *ngFor="let event of events" 
+        class="event-card"
+        [class.live]="event.status === 'live'"
+        [class.paused]="event.status === 'paused'"
+        [class.finished]="event.status === 'finished' || event.status === 'force_finished'"
+        (click)="selectEvent(event)">
+        <div class="event-header">
+          <span class="status-badge" 
+            [class.live]="event.status === 'live'" 
+            [class.paused]="event.status === 'paused'"
+            [class.finished]="event.status === 'finished' || event.status === 'force_finished'">
+            {{ event.status === 'live' ? 'EN VIVO' : 
+               event.status === 'paused' ? 'PAUSADO' : 
+               event.status === 'finished' ? 'FINALIZADO' :
+               event.status === 'force_finished' ? 'FINALIZADO FORZADO' : event.status }}
+          </span>
+        </div>
+        <div class="event-info">
+          <div class="event-id">Evento #{{ event.id }}</div>
+          <div class="event-teams">
+            <div class="team local">{{ event.local_team }}</div>
+            <div class="vs">VS</div>
+            <div class="team visitor">{{ event.visitor_team }}</div>
+          </div>
+          <div class="event-championship">{{ event.championship }}</div>
+        </div>
+        <div class="event-action">
+          <button class="btn-select">Ingresar Resultado</button>
+        </div>
+      </div>
+
+      <div *ngIf="events.length === 0" class="empty-state">
+        <p>No hay eventos disponibles para finalizar en este momento.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario de ingreso de resultado -->
+  <div *ngIf="selectedEvent" class="result-form-container">
+    <div class="result-form-card">
+      <div class="form-header">
+        <h2>Ingresar Resultado</h2>
+        <button class="btn-close" (click)="cancelSelection()">×</button>
+      </div>
+
+      <div class="event-display">
+        <div class="event-header">
+          <span class="status-badge"
+            [class.live]="selectedEvent.status === 'live'" 
+            [class.paused]="selectedEvent.status === 'paused'"
+            [class.finished]="selectedEvent.status === 'finished' || selectedEvent.status === 'force_finished'">
+            {{ selectedEvent.status === 'live' ? 'EN VIVO' : 
+               selectedEvent.status === 'paused' ? 'PAUSADO' : 
+               selectedEvent.status === 'finished' ? 'FINALIZADO' :
+               selectedEvent.status === 'force_finished' ? 'FINALIZADO FORZADO' : selectedEvent.status?.toUpperCase() }}
+          </span>
+        </div>
+        <div class="event-info-large">
+          <div class="event-id">Evento #{{ selectedEvent.id }}</div>
+          <div class="event-teams-large">
+            <div class="team local">
+              <span class="team-label">Local</span>
+              <span class="team-name">{{ selectedEvent.local_team }}</span>
+            </div>
+            <div class="vs">VS</div>
+            <div class="team visitor">
+              <span class="team-label">Visitante</span>
+              <span class="team-name">{{ selectedEvent.visitor_team }}</span>
+            </div>
+          </div>
+          <div class="event-championship">{{ selectedEvent.championship }}</div>
+        </div>
+      </div>
+
+      <div class="result-inputs">
+        <h3>Resultado Final</h3>
+        
+        <div class="goals-inputs">
+          <div class="goal-input-group">
+            <label for="localGoals">{{ selectedEvent.local_team }}</label>
+            <input 
+              type="number" 
+              id="localGoals"
+              [(ngModel)]="localGoals"
+              min="0"
+              step="1"
+              placeholder="0"
+              class="goal-input"
+              [disabled]="submitting"
+              required>
+          </div>
+
+          <div class="separator">-</div>
+
+          <div class="goal-input-group">
+            <label for="visitorGoals">{{ selectedEvent.visitor_team }}</label>
+            <input 
+              type="number" 
+              id="visitorGoals"
+              [(ngModel)]="visitorGoals"
+              min="0"
+              step="1"
+              placeholder="0"
+              class="goal-input"
+              [disabled]="submitting"
+              required>
+          </div>
+        </div>
+
+        <div class="form-note">
+          <p>⚠️ Una vez ingresado el resultado, el sistema:</p>
+          <ul>
+            <li>Finalizará el evento</li>
+            <li>Calculará los ganadores de las apuestas</li>
+            <li>Acreditará los premios a los ganadores</li>
+            <li>Enviará un reporte de rentabilidad a Slack</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-secondary" (click)="cancelSelection()" [disabled]="submitting">
+          Cancelar
+        </button>
+        <button 
+          class="btn-primary" 
+          (click)="openConfirmModal()" 
+          [disabled]="submitting || localGoals === null || visitorGoals === null || localGoals < 0 || visitorGoals < 0">
+          {{ submitting ? 'Procesando...' : 'Confirmar Resultado' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

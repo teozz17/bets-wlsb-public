@@ -1,0 +1,149 @@
+.fiscal-dashboard {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 2rem;
+
+  .dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #2d6a4f;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .welcome-text {
+      font-size: 1rem;
+      color: #666;
+      margin: 0;
+    }
+  }
+
+  .dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+
+      .stat-icon {
+        font-size: 1.5rem;
+        margin-bottom: 0.75rem;
+        opacity: 0.8;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #2d6a4f;
+        margin-bottom: 0.25rem;
+      }
+
+      .stat-label {
+        font-size: 0.875rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 500;
+      }
+
+      &.live {
+        border-left: 4px solid #ef5350;
+      }
+
+      &.paused {
+        border-left: 4px solid #ffa726;
+      }
+
+      &.finished {
+        border-left: 4px solid #66bb6a;
+      }
+    }
+  }
+
+  .dashboard-actions {
+    h2 {
+      font-size: 1.5rem;
+      color: #2d6a4f;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+
+      .action-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid #e0e0e0;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(45, 106, 79, 0.15);
+          border-color: #52b788;
+        }
+
+        .action-icon {
+          font-size: 2rem;
+          margin-bottom: 0.75rem;
+          opacity: 0.8;
+        }
+
+        h3 {
+          font-size: 1.125rem;
+          color: #2d6a4f;
+          margin: 0 0 0.5rem 0;
+          font-weight: 600;
+        }
+
+        p {
+          color: #666;
+          line-height: 1.5;
+          margin: 0;
+          font-size: 0.875rem;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .fiscal-dashboard {
+    padding: 1rem;
+
+    .dashboard-header h1 {
+      font-size: 2rem;
+    }
+
+    .dashboard-stats {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .dashboard-actions .actions-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+}
+

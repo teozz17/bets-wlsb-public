@@ -1,0 +1,135 @@
+<div class="bet-container" *ngIf="event$ | async as event">
+  <div class="bet-card">
+    <h2 class="bet-title">Realizar Apuesta</h2>
+    
+    <!-- INFORMACIÓN DEL EVENTO -->
+    <div class="event-info-section" [class.paused]="event.status === 'paused'">
+      <div class="event-header">
+        <!-- Badge Dinámico -->
+        <span class="live-badge" *ngIf="event.status === 'live'">EN VIVO</span>
+        <span class="live-badge paused" *ngIf="event.status === 'paused'">⏸️ PAUSADO</span>
+        <span class="live-badge upcoming" *ngIf="event.status === 'upcoming'">📅 PRÓXIMO</span>
+      </div>
+      <div class="event-details">
+        <div class="event-id">Evento #{{ event.lso_event_id }}</div>
+        
+        <div class="event-teams">
+          <div class="team local">{{ event.local_team }}</div>
+          <div class="vs">VS</div>
+          <div class="team visitor">{{ event.visitor_team }}</div>
+        </div>
+        
+        <div class="event-championship">{{ event.championship }}</div>
+      </div>
+    </div>
+
+    <!-- SELECCIÓN DE OPCIÓN -->
+    <div class="options-section">
+      <h3>Selecciona tu opción</h3>
+      <div class="options-grid">
+        <button 
+          class="option-button" 
+          [class.selected]="selectedOption === 'local'"
+          (click)="selectedOption = 'local'; calculateWinnings()">
+          <div class="option-label">Gana Local</div>
+          <div class="option-dividend">{{ event.local_dividend }}</div>
+        </button>
+        
+        <button 
+          class="option-button" 
+          [class.selected]="selectedOption === 'draw'"
+          (click)="selectedOption = 'draw'; calculateWinnings()">
+          <div class="option-label">Empate</div>
+          <div class="option-dividend">{{ event.draw_dividend }}</div>
+        </button>
+        
+        <button 
+          class="option-button" 
+          [class.selected]="selectedOption === 'visitor'"
+          (click)="selectedOption = 'visitor'; calculateWinnings()">
+          <div class="option-label">Gana Visitante</div>
+          <div class="option-dividend">{{ event.visitor_dividend }}</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- HISTORIAL DE APUESTAS -->
+    <div class="existing-bets-section" *ngIf="existingBets.length > 0">
+      <h3>Mis Apuestas en este Evento</h3>
+      <div class="bets-list">
+        <div *ngFor="let bet of existingBets" class="bet-item" [class.pending]="bet.status === 'pending'" [class.won]="bet.status === 'won'" [class.lost]="bet.status === 'lost'">
+          <div class="bet-info">
+            <div class="bet-option-display">
+              <span class="bet-option-label">
+                {{ (bet.betOption || bet.option) === 'local' ? 'Gana Local' : (bet.betOption || bet.option) === 'draw' ? 'Empate' : 'Gana Visitante' }}
+              </span>
+              <span class="bet-status" [class.pending]="bet.status === 'pending'" [class.won]="bet.status === 'won'" [class.lost]="bet.status === 'lost'">
+                {{ bet.status === 'pending' ? 'Pendiente' : bet.status === 'won' ? 'Ganada' : bet.status === 'lost' ? 'Perdida' : 'Refundida' }}
+              </span>
+            </div>
+            <div class="bet-details">
+              <span class="bet-amount">Monto: ${{ bet.amount.toFixed(2) }}</span>
+              <span class="bet-dividend" *ngIf="bet.dividendAtBetTime">Dividendo: {{ bet.dividendAtBetTime }}</span>
+              <span class="bet-potential" *ngIf="bet.potentialWinning">Ganancia potencial: ${{ bet.potentialWinning.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INGRESO DE MONTO -->
+    <div class="amount-section">
+      <h3>Realizar Nueva Apuesta</h3>
+      
+      <div class="balance-info">
+        <span>Saldo disponible: </span>
+        <strong>${{ balance.toFixed(2) }}</strong>
+      </div>
+      
+      <input 
+        type="number" 
+        class="amount-input" 
+        [(ngModel)]="amount"
+        (input)="calculateWinnings()"
+        placeholder="Ingresa el monto"
+        min="0"
+        step="0.01"
+        [disabled]="event.status === 'paused'">
+      
+      <!-- Mensaje de evento pausado -->
+      <div class="balance-warning paused-warning" *ngIf="event.status === 'paused'">
+        ⚠️ Las apuestas están cerradas temporalmente.
+      </div>
+
+      <div class="winnings-preview" *ngIf="amount && amount > 0 && amount <= balance && potentialWinnings > 0">
+        <div class="winnings-label">Ganancia potencial:</div>
+        <div class="winnings-amount">${{ potentialWinnings.toFixed(2) }}</div>
+      </div>
+
+      <div class="balance-warning" *ngIf="amount && amount > balance">
+        <span>⚠️ Monto superior al saldo.</span>
+        <span class="link" (click)="goToDeposit()">Cargar dinero en mi billetera →</span>
+      </div>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      ⚠️ {{ errorMessage }}
+    </div>
+    
+    <div class="success-message" *ngIf="successMessage">
+      ✅ {{ successMessage }}
+    </div>
+
+    <div class="actions">
+      <button class="cancel-button" (click)="cancel()">Cancelar</button>
+      
+      <!-- Botón deshabilitado si está pausado o datos inválidos -->
+      <button 
+        class="confirm-button" 
+        (click)="placeBet()" 
+        [disabled]="!amount || amount <= 0 || amount > balance || successMessage !== '' || event.status === 'paused'">
+        Confirmar Apuesta
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="bets-container">
+  <div class="bets-card-wrapper">
+    
+    <div class="header">
+      <button class="back-btn" (click)="goBack()">←</button>
+      <h1>Mis Apuestas</h1>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Cargando tu historial...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" *ngIf="errorMessage && !loading">
+      <p>⚠️ {{ errorMessage }}</p>
+      <button class="retry-btn" (click)="loadBets()">Reintentar</button>
+    </div>
+
+    <!-- Lista de Apuestas -->
+    <div class="bets-list" *ngIf="bets$ | async as bets">
+      
+      <!-- Caso vacío -->
+      <div class="empty-state" *ngIf="!loading && bets.length === 0">
+        <div class="icon">🎫</div>
+        <h3>No tienes apuestas realizadas</h3>
+        <p>¡Explora los eventos y realiza tu primera jugada!</p>
+        <a href="/events" class="explore-btn">Ver Eventos</a>
+      </div>
+
+      <!-- Items -->
+      <div 
+        class="bet-item" 
+        *ngFor="let bet of bets" 
+        [ngClass]="bet.status"
+        >
+        
+        <div class="bet-header">
+          <span class="date">{{ bet.date | date:'dd/MM/yy HH:mm' }}</span>
+          <span class="status-badge">{{ bet.status | titlecase }}</span>
+        </div>
+
+        <div class="bet-main">
+          <div class="event-name">{{ bet.eventName }}</div>
+          <div class="selection">
+            <span class="label">Tu elección:</span>
+            <span class="value">{{ bet.selectionName }}</span>
+            <span class="odd">x{{ bet.dividend.toFixed(2) }}</span>
+          </div>
+        </div>
+
+        <div class="bet-footer">
+          <div class="amount-col">
+            <span class="label">Apostado</span>
+            <span class="value">${{ bet.amount.toFixed(2) }}</span>
+          </div>
+          
+          <div class="result-col">
+            <span class="label">
+              {{ bet.status === 'won' ? 'Ganancia' : bet.status === 'pending' ? 'Potencial' : 'Resultado' }}
+            </span>
+            <span class="value result-value">
+              {{ bet.status === 'lost' ? '-$' + bet.amount.toFixed(2) : '$' + bet.potentialWin.toFixed(2) }}
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

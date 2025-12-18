@@ -1,0 +1,69 @@
+<div class="fiscal-dashboard">
+  <div class="dashboard-header">
+    <h1>Panel de Control Fiscal</h1>
+    <p class="welcome-text">Bienvenido, <strong *ngIf="user$ | async as user">{{ user.name || user.email }}</strong></p>
+  </div>
+
+  <div class="dashboard-stats">
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-value">{{ totalEvents$ | async }}</div>
+      <div class="stat-label">Total Eventos</div>
+    </div>
+
+    <div class="stat-card live">
+      <div class="stat-icon">⚽</div>
+      <div class="stat-value">{{ liveEvents$ | async }}</div>
+      <div class="stat-label">Eventos en Vivo</div>
+    </div>
+
+    <div class="stat-card paused">
+      <div class="stat-icon">⏸️</div>
+      <div class="stat-value">{{ pausedEvents$ | async }}</div>
+      <div class="stat-label">Eventos Pausados</div>
+    </div>
+
+    <div class="stat-card finished">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value">{{ finishedEvents$ | async }}</div>
+      <div class="stat-label">Eventos Finalizados a la espera de resultado</div>
+    </div>
+  </div>
+
+  <div class="dashboard-actions">
+    <h2>Acciones Disponibles</h2>
+    
+    <div class="actions-grid">
+      <div class="action-card" (click)="navigateToEvents()">
+        <div class="action-icon">📋</div>
+        <h3>Ver Eventos</h3>
+        <p>Ver y gestionar todos los eventos del sistema</p>
+      </div>
+
+      <div class="action-card" (click)="navigateToCriteria()">
+        <div class="action-icon">⚙️</div>
+        <h3>Criterios de Aprobación</h3>
+        <p>Configurar reglas para filtrar eventos</p>
+      </div>
+
+      <div class="action-card" (click)="navigateToResults()">
+        <div class="action-icon">🏁</div>
+        <h3>Ingresar Resultados</h3>
+        <p>Registrar resultados de eventos finalizados</p>
+      </div>
+
+      <div class="action-card" (click)="navigateToReports()">
+        <div class="action-icon">📈</div>
+        <h3>Reportes de Rentabilidad</h3>
+        <p>Ver y generar reportes de rentabilidad</p>
+      </div>
+
+      <div class="action-card" (click)="navigateToCreateFiscal()">
+        <div class="action-icon">👥</div>
+        <h3>Crear Fiscal</h3>
+        <p>Crear un nuevo usuario fiscal con email y contraseña</p>
+      </div>
+    </div>
+  </div>
+</div>
+

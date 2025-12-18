@@ -1,0 +1,133 @@
+<div class="fiscal-reports">
+  <div class="header">
+    <h1>Reportes de Rentabilidad</h1>
+    <p class="subtitle">Generar reportes de rentabilidad para eventos y semanas</p>
+  </div>
+
+  <div class="messages">
+    <div *ngIf="errorMessage" class="error-message">
+      ⚠️ {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="success-message">
+      ✅ {{ successMessage }}
+    </div>
+  </div>
+
+  <div class="reports-section">
+    <div class="report-card">
+      <div class="report-header">
+        <h2>Reporte Semanal de Rentabilidad</h2>
+        <p class="report-description">
+          Genera y envía el reporte de rentabilidad semanal al canal "rentabilidad" de Slack.
+          El reporte incluye estadísticas de eventos, apuestas y rentabilidad de la semana.
+        </p>
+      </div>
+
+      <div class="report-actions">
+        <button 
+          class="btn-generate" 
+          (click)="openConfirmModal()" 
+          [disabled]="generating || loading">
+          {{ generating ? 'Generando y Enviando...' : 'Generar Reporte Semanal' }}
+        </button>
+      </div>
+
+      <div *ngIf="weeklyReport" class="report-content">
+        <h3>Datos del Reporte Semanal</h3>
+        
+        <div class="report-grid">
+          <div class="report-item">
+            <div class="item-label">Inicio de Semana</div>
+            <div class="item-value">{{ weeklyReport.week_start | date:'dd/MM/yyyy' }}</div>
+          </div>
+
+          <div class="report-item">
+            <div class="item-label">Total de Eventos</div>
+            <div class="item-value highlight">{{ weeklyReport.total_events }}</div>
+          </div>
+
+          <div class="report-item">
+            <div class="item-label">Eventos Finalizados</div>
+            <div class="item-value">{{ weeklyReport.finished_events }}</div>
+          </div>
+
+          <div class="report-item">
+            <div class="item-label">Eventos por Jugar</div>
+            <div class="item-value">{{ weeklyReport.pending_events }}</div>
+          </div>
+
+          <div class="report-item">
+            <div class="item-label">Total de Apuestas</div>
+            <div class="item-value highlight">{{ weeklyReport.total_bets }}</div>
+          </div>
+
+          <div class="report-item">
+            <div class="item-label">Apuestas Ganadoras</div>
+            <div class="item-value success">{{ weeklyReport.total_winning_bets }}</div>
+          </div>
+
+          <div class="report-item full-width">
+            <div class="item-label">Monto Total Recibido</div>
+            <div class="item-value large highlight">{{ formatCurrency(weeklyReport.total_amount_received) }}</div>
+          </div>
+
+          <div class="report-item full-width">
+            <div class="item-label">Monto Total Pagado</div>
+            <div class="item-value large">{{ formatCurrency(weeklyReport.total_amount_paid) }}</div>
+          </div>
+
+          <div class="report-item full-width">
+            <div class="item-label">Rentabilidad (Ganancia/Pérdida)</div>
+            <div class="item-value large profitability" [class.positive]="weeklyReport.total_profitability > 0" [class.negative]="weeklyReport.total_profitability < 0">
+              {{ formatProfitability(weeklyReport.total_profitability) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!weeklyReport" class="info-box">
+        <p>💡 Haz clic en "Generar Reporte Semanal" para ver los datos de rentabilidad de la semana actual.</p>
+        <p class="info-note">
+          <strong>Nota:</strong> El reporte de rentabilidad de eventos individuales se envía automáticamente a Slack cuando ingresas el resultado de un evento en la sección "Ingresar Resultados".
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Confirmación -->
+<div *ngIf="showConfirmModal" class="modal-overlay" (click)="closeConfirmModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Generar Reporte Semanal</h2>
+      <button class="btn-close" (click)="closeConfirmModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-icon">📊</div>
+      <p class="modal-text">
+        ¿Deseas generar y enviar el reporte semanal de rentabilidad?
+      </p>
+      <div class="modal-info">
+        <p><strong>El reporte incluirá:</strong></p>
+        <ul>
+          <li>Estadísticas de eventos de la semana</li>
+          <li>Total de apuestas y ganadores</li>
+          <li>Análisis de rentabilidad</li>
+        </ul>
+        <p class="modal-note">
+          📤 El reporte será enviado automáticamente al canal <strong>"rentabilidad"</strong> de Slack.
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeConfirmModal()" [disabled]="generating">
+        Cancelar
+      </button>
+      <button class="btn-primary" (click)="confirmGenerateReport()" [disabled]="generating">
+        {{ generating ? 'Generando...' : 'Generar y Enviar' }}
+      </button>
+    </div>
+  </div>
+</div>

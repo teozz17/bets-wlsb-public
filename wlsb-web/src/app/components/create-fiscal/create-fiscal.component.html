@@ -1,0 +1,94 @@
+<div class="create-fiscal">
+  <div class="header">
+    <h1>Crear Nuevo Fiscal</h1>
+    <p class="subtitle">Completa el formulario para crear un nuevo usuario fiscal</p>
+  </div>
+
+  <div class="messages">
+    <div *ngIf="errorMessage" class="error-message">
+      ⚠️ {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="success-message">
+      ✅ {{ successMessage }}
+    </div>
+  </div>
+
+  <div class="form-container">
+    <form (ngSubmit)="onSubmit()" class="fiscal-form">
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input 
+          type="email" 
+          id="email"
+          [(ngModel)]="email" 
+          name="email"
+          placeholder="fiscal@empresa.com"
+          class="form-input"
+          [disabled]="loading"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="name">Nombre (Opcional)</label>
+        <input 
+          type="text" 
+          id="name"
+          [(ngModel)]="name" 
+          name="name"
+          placeholder="Nombre del fiscal"
+          class="form-input"
+          [disabled]="loading"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña *</label>
+        <input 
+          type="password" 
+          id="password"
+          [(ngModel)]="password" 
+          name="password"
+          placeholder="Mínimo 6 caracteres"
+          class="form-input"
+          [disabled]="loading"
+          required
+        />
+        <small class="form-hint">La contraseña debe tener al menos 6 caracteres</small>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirmar Contraseña *</label>
+        <input 
+          type="password" 
+          id="confirmPassword"
+          [(ngModel)]="confirmPassword" 
+          name="confirmPassword"
+          placeholder="Repite la contraseña"
+          class="form-input"
+          [disabled]="loading"
+          required
+        />
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="button" 
+          class="btn-secondary" 
+          (click)="cancel()"
+          [disabled]="loading"
+        >
+          Cancelar
+        </button>
+        <button 
+          type="submit" 
+          class="btn-primary"
+          [disabled]="loading"
+        >
+          {{ loading ? 'Creando...' : 'Crear Fiscal' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+

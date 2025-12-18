@@ -1,0 +1,167 @@
+.create-fiscal {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 2rem;
+
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #2d6a4f;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #666;
+      margin: 0;
+    }
+  }
+
+  .messages {
+    margin-bottom: 1.5rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+
+    .error-message,
+    .success-message {
+      padding: 1rem;
+      border-radius: 8px;
+      border: 2px solid;
+      text-align: center;
+    }
+
+    .error-message {
+      background: #ffebee;
+      border-color: #ef5350;
+      color: #c62828;
+    }
+
+    .success-message {
+      background: #e8f5e9;
+      border-color: #66bb6a;
+      color: #2e7d32;
+    }
+  }
+
+  .form-container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    .fiscal-form {
+      .form-group {
+        margin-bottom: 1.5rem;
+
+        label {
+          display: block;
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: #2d6a4f;
+          margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+          width: 100%;
+          padding: 0.875rem;
+          border: 2px solid #d1f2e8;
+          border-radius: 8px;
+          font-size: 1rem;
+          transition: all 0.2s ease;
+          background: #f8fdfb;
+          box-sizing: border-box;
+
+          &:focus {
+            outline: none;
+            border-color: #52b788;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.1);
+          }
+
+          &:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+          }
+        }
+
+        .form-hint {
+          display: block;
+          font-size: 0.75rem;
+          color: #666;
+          margin-top: 0.25rem;
+        }
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+
+        .btn-primary,
+        .btn-secondary {
+          padding: 0.875rem 1.5rem;
+          border: none;
+          border-radius: 8px;
+          font-size: 1rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+          }
+        }
+
+        .btn-primary {
+          background: linear-gradient(135deg, #2d6a4f 0%, #52b788 100%);
+          color: white;
+          box-shadow: 0 2px 8px rgba(45, 106, 79, 0.3);
+
+          &:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.4);
+          }
+        }
+
+        .btn-secondary {
+          background: white;
+          color: #2d6a4f;
+          border: 2px solid #2d6a4f;
+
+          &:hover:not(:disabled) {
+            background: #f5f5f5;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .create-fiscal {
+    padding: 1rem;
+
+    .form-container {
+      padding: 1.5rem;
+    }
+
+    .form-actions {
+      flex-direction: column-reverse;
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+    }
+  }
+}
+

@@ -1,0 +1,188 @@
+<div class="fiscal-criteria">
+  <div class="header">
+    <h1>Criterios de Aprobación de Eventos</h1>
+    <p class="subtitle">Esto solo preveendra nuevos eventos, no los ya existentes</p>
+    <button class="btn-primary" (click)="openCreateModal()" [disabled]="loading">
+      + Crear Nueva Regla
+    </button>
+  </div>
+
+  <div class="messages">
+    <div *ngIf="errorMessage" class="error-message">
+      ⚠️ {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="success-message">
+      ✅ {{ successMessage }}
+    </div>
+  </div>
+
+  <div *ngIf="loading && rules.length === 0" class="loading">
+    <p>Cargando criterios...</p>
+  </div>
+
+  <div *ngIf="!loading && rules.length === 0" class="empty-state">
+    <p>No hay criterios configurados. Crea uno nuevo para comenzar.</p>
+  </div>
+
+  <div *ngIf="rules.length > 0" class="rules-list">
+    <div *ngFor="let rule of rules" class="rule-card" [class.inactive]="!rule.is_active">
+      <div class="rule-header">
+        <div class="rule-status">
+          <span class="status-badge" [class.active]="rule.is_active">
+            {{ rule.is_active ? 'Activa' : 'Inactiva' }}
+          </span>
+        </div>
+        <div class="rule-actions">
+          <button class="btn-icon" (click)="toggleRuleStatus(rule)" [disabled]="loading" title="Activar/Desactivar">
+            {{ rule.is_active ? '⏸️' : '▶️' }}
+          </button>
+          <button class="btn-icon" (click)="openEditModal(rule)" [disabled]="loading" title="Editar">
+            ✏️
+          </button>
+          <button class="btn-icon btn-danger" (click)="openDeleteModal(rule.id!)" [disabled]="loading" title="Eliminar">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <div class="rule-content">
+        <div class="rule-field">
+          <span class="label">Campo:</span>
+          <span class="value">{{ rule.field_path }}</span>
+        </div>
+        <div class="rule-operator">
+          <span class="label">Operador:</span>
+          <span class="value">{{ getOperatorLabel(rule.operator) }}</span>
+        </div>
+        <div class="rule-value">
+          <span class="label">Valor:</span>
+          <span class="value">{{ rule.value }}</span>
+        </div>
+        <div class="rule-message">
+          <span class="label">Mensaje de error:</span>
+          <span class="value">{{ rule.error_message }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para crear/editar regla -->
+  <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingRule ? 'Editar Regla' : 'Crear Nueva Regla' }}</h2>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="errorMessage" class="error-message">
+          {{ errorMessage }}
+        </div>
+
+        <div class="form-group">
+          <label for="field_path">Campo *</label>
+          <select 
+            id="field_path"
+            [(ngModel)]="newRule.field_path"
+            class="form-input"
+            [disabled]="loading"
+            required>
+            <option value="">Selecciona un campo</option>
+            <option *ngFor="let field of commonFields" [value]="field.value">
+              {{ field.label }}
+            </option>
+          </select>
+          <input 
+            *ngIf="isCustomField()"
+            type="text"
+            [(ngModel)]="newRule.field_path"
+            placeholder="O ingresa un campo personalizado"
+            class="form-input"
+            [disabled]="loading">
+        </div>
+
+        <div class="form-group">
+          <label for="operator">Operador *</label>
+          <select 
+            id="operator"
+            [ngModel]="newRule.operator || 'GREATER_THAN'"
+            (ngModelChange)="newRule.operator = $event"
+            class="form-input"
+            [disabled]="loading"
+            required>
+            <option *ngFor="let op of operators" [value]="op.value">
+              {{ op.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="value">Valor *</label>
+          <input 
+            type="text"
+            id="value"
+            [(ngModel)]="newRule.value"
+            placeholder="Ej: 20, 'Copa Fraude', 6"
+            class="form-input"
+            [disabled]="loading"
+            required>
+          <small class="form-hint">Valor de comparación (número o texto según el campo)</small>
+        </div>
+
+        <div class="form-group">
+          <label for="error_message">Mensaje de Error *</label>
+          <textarea 
+            id="error_message"
+            [(ngModel)]="newRule.error_message"
+            placeholder="Mensaje que se mostrará cuando el evento sea rechazado por esta regla"
+            class="form-input"
+            rows="3"
+            [disabled]="loading"
+            required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox"
+              [(ngModel)]="newRule.is_active"
+              [disabled]="loading">
+            <span>Regla activa</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button class="btn-primary" (click)="saveRule()" [disabled]="loading">
+          {{ loading ? 'Guardando...' : (editingRule ? 'Actualizar' : 'Crear') }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación de Eliminación -->
+  <div *ngIf="showDeleteModal" class="modal-overlay" (click)="closeDeleteModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Confirmar Eliminación</h2>
+        <button class="btn-close" (click)="closeDeleteModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas eliminar esta regla? Esta acción no se puede deshacer.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDeleteModal()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button class="btn-danger" (click)="confirmDelete()" [disabled]="loading">
+          {{ loading ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

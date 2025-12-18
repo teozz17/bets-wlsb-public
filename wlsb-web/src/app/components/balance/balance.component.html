@@ -1,0 +1,39 @@
+<div class="balance-container">
+  <div class="balance-card">
+    
+    <!-- Cabecera con nombre de usuario -->
+    <div class="card-header">
+      <h1 class="title">Mi Billetera</h1>
+      <span class="user-badge" *ngIf="user$ | async as user">{{ user.name || user.email }}</span>
+    </div>
+
+    <!-- Tarjeta de Saldo (Estilo Dark) -->
+    <div class="balance-display">
+      <span class="label">Saldo Disponible</span>
+      <div class="amount">
+        <span class="currency">$</span>
+        <!-- Pipe async para leer el observable directamente -->
+        <span class="value">{{ (balance$ | async | number:'1.2-2') || '0.00' }}</span>
+      </div>
+    </div>
+
+    <!-- Botones de Acción -->
+    <div class="actions-grid">
+      <button class="action-btn deposit" (click)="deposit()">
+        <span class="icon">💳</span>
+        <span class="text">Cargar Saldo</span>
+      </button>
+      
+      <button class="action-btn secondary" (click)="goBack()">
+        <span class="icon">⚽</span>
+        <span class="text">Ver Eventos</span>
+      </button>
+    </div>
+
+    <!-- Nota al pie -->
+    <div class="info-note">
+      <p>🔒 Tu saldo está protegido y se actualiza en tiempo real.</p>
+    </div>
+
+  </div>
+</div>

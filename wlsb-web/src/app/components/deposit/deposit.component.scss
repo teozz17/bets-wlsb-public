@@ -1,0 +1,322 @@
+.deposit-container {
+  display: flex;
+  flex-direction: column; // Móvil: Columna (Tarjeta arriba)
+  align-items: center;
+  justify-content: center;
+  padding: 1rem; // Menos padding para ganar espacio
+  min-height: calc(100vh - 64px);
+  gap: 1rem; // Menos hueco entre elementos
+
+  // --- DISEÑO DE ESCRITORIO (Lado a Lado) ---
+  @media (min-width: 968px) {
+    flex-direction: row; // Lado a lado
+    align-items: flex-start; // Alineados arriba
+    gap: 4rem; // Separación generosa
+    padding-top: 4rem;
+  }
+}
+
+// =================================================================
+// 1. TARJETA VIRTUAL 3D
+// =================================================================
+
+.virtual-card-wrapper {
+  perspective: 1000px;
+  width: 100%;
+  // Móvil: Tarjeta un poco más chica para que no moleste
+  max-width: 340px; 
+  height: 210px; 
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0; // Que no se achique en flex
+
+  @media (min-width: 968px) {
+    // Escritorio: Tarjeta tamaño full a la derecha
+    max-width: 400px;
+    height: 250px;
+    order: 2; // Mover visualmente a la DERECHA
+    position: sticky; // Que te persiga al bajar
+    top: 2rem;
+    margin: 0;
+  }
+}
+
+.virtual-card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+  
+  &.flipped {
+    transform: rotateY(180deg);
+  }
+}
+
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  color: white;
+  padding: 20px; // Padding interno más ajustado
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(255,255,255,0.1);
+
+  // Patrón de ruido/textura
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, transparent 70%);
+    border-radius: 16px;
+    pointer-events: none;
+  }
+
+  @media (min-width: 968px) {
+    padding: 25px; // Más aire en escritorio
+  }
+}
+
+// Estilos Frente
+.card-front {
+  transform: rotateY(0deg);
+
+  .card-chip-img {
+    width: 40px;
+    margin-bottom: 5px;
+    @media (min-width: 968px) { width: 50px; margin-bottom: 10px; }
+  }
+
+  .card-logo {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-weight: bold; font-style: italic; font-size: 1.4rem;
+    opacity: 0.9;
+  }
+
+  .card-number-display {
+    font-family: 'Courier New', monospace;
+    font-size: 1.35rem; // Numeros un poco más chicos en móvil
+    letter-spacing: 2px;
+    margin: 10px 0;
+    text-shadow: 0 2px 2px rgba(0,0,0,0.5);
+    white-space: nowrap; overflow: hidden;
+
+    @media (min-width: 968px) { font-size: 1.6rem; margin: 15px 0; }
+  }
+
+  .card-details-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+
+    .detail-group {
+      display: flex; flex-direction: column;
+      label {
+        font-size: 0.65rem; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px;
+      }
+      .detail-value {
+        font-family: 'Courier New', monospace; font-size: 0.9rem; text-transform: uppercase;
+      }
+    }
+  }
+}
+
+// Estilos Dorso
+.card-back {
+  transform: rotateY(180deg);
+  padding: 0;
+  justify-content: flex-start;
+
+  .magnetic-strip {
+    background: #000; height: 40px; width: 100%; margin-top: 25px;
+    @media (min-width: 968px) { height: 50px; margin-top: 30px; }
+  }
+
+  .cvv-strip {
+    padding: 0 20px; margin-top: 15px; text-align: right;
+    
+    label {
+      font-size: 0.7rem; text-transform: uppercase; margin-right: 10px; opacity: 0.8;
+    }
+    .cvv-box {
+      background: #fff; color: #000; height: 35px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 10px; font-family: 'Courier New', monospace; font-weight: bold; letter-spacing: 2px;
+      width: 100%; max-width: 60px; margin-left: auto;
+    }
+  }
+  .card-logo.back {
+    position: absolute; bottom: 20px; right: 20px; font-style: italic; opacity: 0.6;
+  }
+}
+
+// =================================================================
+// 2. FORMULARIO (IZQUIERDA en Desktop)
+// =================================================================
+
+.deposit-card {
+  width: 100%;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  padding: 1.5rem;
+  
+  // MÓVIL: Superposición para ahorrar espacio vertical
+  margin-top: -50px; 
+  padding-top: 70px; 
+  position: relative;
+  z-index: 1;
+
+  // ESCRITORIO: Formulario limpio a la izquierda
+  @media (min-width: 968px) {
+    order: 1; // Mover a la IZQUIERDA
+    margin-top: 0;
+    padding: 2.5rem; // Más espacio interno
+    padding-top: 2.5rem; // Reset padding top
+    max-width: 480px; // Ancho limitado para que se vea elegante
+  }
+}
+
+.deposit-title {
+  font-size: 1.5rem;
+  color: #111;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  @media (min-width: 968px) { text-align: left; font-size: 1.8rem; }
+}
+
+.deposit-subtitle {
+  display: none; // Ocultar en móvil para ahorrar espacio
+  @media (min-width: 968px) { 
+    display: block; 
+    font-size: 0.9rem; color: #666; margin-bottom: 2rem; 
+  }
+}
+
+// INPUTS MÁS COMPACTOS
+.form-group {
+  margin-bottom: 1rem; // Menos margen
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: #555;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 10px; // Input un poco más bajo
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    background: #f8fafc;
+
+    &:focus {
+      background: #fff;
+      border-color: #10b981; // Verde
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+  }
+}
+
+// Input de Monto (Destacado)
+.amount-group {
+  margin-bottom: 1.5rem;
+  background: #f0fdf4; // Fondo verde muy suave
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px dashed #bbf7d0;
+
+  .input-with-icon {
+    position: relative;
+    
+    .currency-symbol {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: #15803d; font-weight: bold; font-size: 1.2rem;
+    }
+    
+    input {
+      padding-left: 30px;
+      font-weight: 700;
+      color: #15803d;
+      font-size: 1.3rem;
+      border: none;
+      background: transparent;
+      &:focus { box-shadow: none; }
+    }
+  }
+}
+
+.card-inputs {
+  // Agrupar visualmente los inputs de la tarjeta
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+  .half { flex: 1; }
+}
+
+// BOTONES
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+
+  button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s;
+    
+    &:active { transform: scale(0.98); }
+
+    &.cancel-button {
+      background: #f1f5f9; color: #64748b; border: none;
+      &:hover { background: #e2e8f0; }
+    }
+
+    &.submit-button {
+      background: #10b981; color: white; border: none;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+      &:hover { background: #059669; }
+      &:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+    }
+  }
+}
+
+// MENSAJES
+.error-message, .success-message {
+  padding: 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.error-message { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.success-message { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+.security-note {
+  text-align: center; margin-top: 1rem;
+  p { margin: 0; font-size: 0.75rem; color: #94a3b8; display: flex; align-items: center; justify-content: center; gap: 5px; }
+}

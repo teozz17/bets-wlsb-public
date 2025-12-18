@@ -1,0 +1,98 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Header con logo -->
+    <div class="login-header">
+      <div class="logo-section">
+        <div class="logo-icon">⚽</div>
+        <h1 class="logo-text">WLSB</h1>
+        <p class="logo-subtitle">World Live Soccer Bets</p>
+      </div>
+    </div>
+
+    <!-- Contenido -->
+    <div class="login-content">
+      <h2 class="welcome-title">{{ isFiscalLogin ? 'Login Fiscal' : 'Bienvenido' }}</h2>
+      <p class="welcome-subtitle">
+        {{ isFiscalLogin ? 'Ingresa tus credenciales de fiscal' : 'Inicia sesión para comenzar a apostar' }}
+      </p>
+
+      <!-- Mensaje de error -->
+      <div *ngIf="errorMessage" class="error-message">
+        <span class="error-icon">⚠️</span>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- LOGIN FISCAL (Email + Password) -->
+      <div *ngIf="isFiscalLogin" class="fiscal-login">
+        <form (ngSubmit)="loginFiscal()" class="login-form">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input 
+              type="email" 
+              id="email"
+              class="form-input"
+              [(ngModel)]="email" 
+              name="email"
+              placeholder="fiscal@empresa.com"
+              [disabled]="loading"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input 
+              type="password" 
+              id="password"
+              class="form-input"
+              [(ngModel)]="password" 
+              name="password"
+              placeholder="••••••••"
+              [disabled]="loading"
+              required
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            class="login-button"
+            [disabled]="loading"
+          >
+            <span *ngIf="!loading">Iniciar Sesión</span>
+            <span *ngIf="loading" class="loading-text">
+              <span class="spinner"></span>
+              Iniciando sesión...
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- LOGIN CON GOOGLE (usuarios normales) -->
+      <div *ngIf="!isFiscalLogin" class="google-login">
+        <div class="google-button-container">
+          <p class="google-description">Inicia sesión con tu cuenta de Google</p>
+          
+          <!-- Botón de Google (se renderiza automáticamente) -->
+          <div id="googleSignInButton" class="google-button-wrapper"></div>
+          
+          <div *ngIf="loading" class="loading-overlay">
+            <div class="loading-spinner-large"></div>
+            <p>Iniciando sesión...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggle entre modos -->
+      <div class="toggle-mode">
+        <button 
+          type="button" 
+          class="btn-link" 
+          (click)="toggleLoginMode()"
+          [disabled]="loading"
+        >
+          {{ isFiscalLogin ? '← Volver a login con Google' : '¿Eres fiscal? Inicia con credenciales →' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
